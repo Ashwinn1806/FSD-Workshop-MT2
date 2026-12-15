@@ -1,44 +1,10 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const Product = require('../models/Product');
+const { handleError, hasValidId } = require('../utils/routeHelpers');
 
 const router = express.Router();
 
 const UPDATABLE_FIELDS = ['productName', 'category', 'price', 'stock', 'description'];
-
-/**
- * Translates Mongoose validation and cast errors into clean 400 responses,
- * falling back to 500 for unexpected failures.
- */
-function handleError(res, err) {
-  if (err.name === 'ValidationError') {
-    const details = Object.values(err.errors).map((e) => e.message);
-    return res.status(400).json({
-      error: details.join(', '),
-      details,
-    });
-  }
-
-  if (err.name === 'CastError') {
-    return res.status(400).json({
-      error: `Invalid value for ${err.path}`,
-    });
-  }
-
-  console.error(err);
-  return res.status(500).json({ error: 'Internal server error' });
-}
-
-/**
- * Checks whether a route :id parameter is a valid MongoDB ObjectId.
- */
-function hasValidId(req, res) {
-  if (!mongoose.isValidObjectId(req.params.id)) {
-    res.status(400).json({ error: 'Invalid product ID format' });
-    return false;
-  }
-  return true;
-}
 
 // POST /api/products — Add a product
 router.post('/', async (req, res) => {
@@ -76,7 +42,7 @@ router.get('/', async (req, res) => {
 
 // GET /api/products/:id — Retrieve product by ID
 router.get('/:id', async (req, res) => {
-  if (!hasValidId(req, res)) return;
+  if (!hasValidId(req, res, 'product ID')) return;
 
   try {
     const product = await Product.findById(req.params.id);
@@ -92,7 +58,7 @@ router.get('/:id', async (req, res) => {
 
 // PUT /api/products/:id — Update product
 router.put('/:id', async (req, res) => {
-  if (!hasValidId(req, res)) return;
+  if (!hasValidId(req, res, 'product ID')) return;
 
   try {
     const body = req.body || {};
@@ -130,7 +96,7 @@ router.put('/:id', async (req, res) => {
 
 // DELETE /api/products/:id — Delete product
 router.delete('/:id', async (req, res) => {
-  if (!hasValidId(req, res)) return;
+  if (!hasValidId(req, res, 'product ID')) return;
 
   try {
     const product = await Product.findByIdAndDelete(req.params.id);
