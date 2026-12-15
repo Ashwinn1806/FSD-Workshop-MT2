@@ -2,6 +2,7 @@ const express = require('express');
 const connectDB = require('./config/db');
 const productRoutes = require('./routes/productRoutes');
 const cartRoutes = require('./routes/cartRoutes');
+const orderRoutes = require('./routes/orderRoutes');
 
 const app = express();
 
@@ -13,9 +14,10 @@ app.get('/', (req, res) => {
   res.status(200).json({ message: 'E-Commerce Product API is running' });
 });
 
-// Mount Product Management and Shopping Cart routes
+// Mount Product Management, Shopping Cart, and Order Management routes
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Catch-all handler for unknown routes
 app.use((req, res) => {
